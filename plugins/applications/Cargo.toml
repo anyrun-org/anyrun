@@ -1,6 +1,6 @@
 [package]
 name    = "applications"
-version = "26.10.0"
+version = "26.12.0"
 edition = "2021"
 
 [lib]
@@ -14,4 +14,3 @@ anyrun-plugin = { path = "../../anyrun-plugin" }
 fuzzy-matcher = "0.3.7"
 ron           = "0.8.0"
 serde         = { features = [ "derive" ], version = "1.0.228" }
-sublime_fuzzy = "0.7.0"
