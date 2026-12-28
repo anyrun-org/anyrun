@@ -81,6 +81,7 @@
               translate = mkPlugin "translate";
               websearch = mkPlugin "websearch";
               niri-focus = mkPlugin "niri-focus";
+              niri-workspace = mkPlugin "niri-workspace";
 
               default = self'.packages.anyrun;
             };

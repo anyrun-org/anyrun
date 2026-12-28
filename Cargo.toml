@@ -16,5 +16,6 @@ members = [
   "plugins/websearch",
   "plugins/nix-run",
   "plugins/niri-focus",
+  "plugins/niri-workspace",
 ]
 resolver = "2"
