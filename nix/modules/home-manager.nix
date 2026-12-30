@@ -250,6 +250,7 @@ in
                   type = enum [
                     "close"
                     "select"
+                    "select_alt"
                     "up"
                     "down"
                   ];
@@ -313,6 +314,8 @@ in
       capitalize =
         string: toUpper (substring 0 1 string) + toLower (substring 1 ((stringLength string) - 1) string);
 
+      camelCase = string: lib.strings.concatMapStrings capitalize (lib.strings.splitString "_" string);
+
       parsedPlugins =
         if cfg.config.plugins == null then
           [ ]
@@ -352,7 +355,7 @@ in
                     ${optionalString x.alt "alt: true,"}
                     ${optionalString x.shift "shift: true,"}
                     key: "${x.key}",
-                    action: ${capitalize x.action},
+                    action: ${camelCase x.action},
                   ),
                 '') cfg.config.keybinds
               }],

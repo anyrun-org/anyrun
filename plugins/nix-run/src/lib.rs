@@ -1,5 +1,5 @@
 use abi_stable::std_types::{ROption, RString, RVec};
-use anyrun_plugin::{HandleResult, Match, PluginInfo, get_matches, handler, info, init};
+use anyrun_plugin::*;
 use fuzzy_matcher::FuzzyMatcher;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -220,7 +220,8 @@ fn get_matches(input: RString, state: &mut State) -> RVec<Match> {
 }
 
 #[handler]
-fn handler(selection: Match, state: &State) -> HandleResult {
+fn handler(selection: Selection, state: &State) -> HandleResult {
+    let (Selection::Primary(selection) | Selection::Secondary(selection)) = selection;
     let mut command = Command::new("nix");
     command.args(["run", &format!("nixpkgs#{}", selection.title)]);
     if state.config.allow_unfree {

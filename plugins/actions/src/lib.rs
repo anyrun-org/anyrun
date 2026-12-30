@@ -240,7 +240,8 @@ const fn is_response_to_pending(id: u64) -> Option<bool> {
 }
 
 #[handler]
-fn handler(selection: Match, state: &mut State) -> HandleResult {
+fn handler(selection: Selection, state: &mut State) -> HandleResult {
+    let (Selection::Primary(selection) | Selection::Secondary(selection)) = selection;
     if state.error_message.is_some() {
         return HandleResult::Close;
     }
@@ -250,14 +251,14 @@ fn handler(selection: Match, state: &mut State) -> HandleResult {
     let action_index = if let Some(is_confirmed) = is_response_to_pending(id) {
         if !is_confirmed {
             state.pending_action = None;
-            return HandleResult::Refresh(false);
+            return HandleResult::Refresh(ItemSource::Any, InputState::Keep);
         }
         state.pending_action.unwrap()
     } else {
         let index = id as usize;
         if state.actions[index].confirm {
             state.pending_action = Some(index);
-            return HandleResult::Refresh(true);
+            return HandleResult::Refresh(ItemSource::Exclusive, InputState::Keep);
         }
         index
     };
@@ -267,7 +268,7 @@ fn handler(selection: Match, state: &mut State) -> HandleResult {
     let error_message = get_error_message(action_result);
     if error_message.is_some() {
         state.error_message = error_message;
-        return HandleResult::Refresh(true);
+        return HandleResult::Refresh(ItemSource::Any, InputState::Keep);
     }
 
     HandleResult::Close

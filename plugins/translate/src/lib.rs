@@ -242,12 +242,12 @@ fn get_matches(input: RString, state: &State) -> RVec<Match> {
             .into_iter()
             .map(|(src, dest)| async move {
                 match src {
-                    Some(src) => 
+                    Some(src) =>
                 (dest.1, state.client.get(format!("https://translate.googleapis.com/translate_a/single?client=gtx&sl={}&tl={}&dt=t&q={}", src.0, dest.0, text)).send().await),
                     None => (dest.1, state.client.get(format!("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl={}&dt=t&q={}", dest.0, text)).send().await)
                 }
             });
-       
+
         let res = futures::future::join_all(futures) // Wait for all futures to complete
             .await;
 
@@ -290,6 +290,7 @@ fn get_matches(input: RString, state: &State) -> RVec<Match> {
 }
 
 #[handler]
-fn handler(selection: Match) -> HandleResult {
+fn handler(selection: Selection) -> HandleResult {
+    let (Selection::Primary(selection) | Selection::Secondary(selection)) = selection;
     HandleResult::Copy(selection.title.into_bytes())
 }

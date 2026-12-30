@@ -89,7 +89,8 @@ fn get_matches(input: RString, config: &Config) -> RVec<Match> {
 }
 
 #[handler]
-fn handler(selection: Match, config: &Config) -> HandleResult {
+fn handler(selection: Selection, config: &Config) -> HandleResult {
+    let (Selection::Primary(selection) | Selection::Secondary(selection)) = selection;
     let engine = &config.engines[selection.id.unwrap() as usize];
 
     if let Err(why) = Command::new("sh")
