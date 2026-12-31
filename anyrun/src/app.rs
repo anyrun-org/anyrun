@@ -3,7 +3,7 @@ use crate::{
     plugin_box::{PluginBox, PluginBoxInput, PluginBoxOutput, PluginMatch},
     provider, Args, DaemonState,
 };
-use anyrun_interface::HandleResult;
+use anyrun_interface::{HandleResult, InputState, ItemSource, Match, Selection};
 use anyrun_provider_ipc as ipc;
 use gtk::{gdk, gio, glib, prelude::*};
 use gtk4 as gtk;
@@ -122,6 +122,15 @@ impl App {
                     .unwrap(); // Unwrap is safe since we just obtained the selected one
                 (i, plugin, plugin_match)
             })
+    }
+
+    fn send_selection<T: Fn(Match) -> Selection>(&self, to_sel: T) {
+        if let Some((_, plugin, plugin_match)) = self.current_selection() {
+            let _ = self.tx.blocking_send(ipc::Request::Handle {
+                plugin: plugin.plugin_info.clone(),
+                selection: to_sel(plugin_match.content.clone()),
+            });
+        }
     }
 }
 
@@ -405,12 +414,10 @@ impl Component for App {
                     relm4::runtime_util::shutdown_all();
                 }
                 Action::Select => {
-                    if let Some((_, plugin, plugin_match)) = self.current_selection() {
-                        let _ = self.tx.blocking_send(ipc::Request::Handle {
-                            plugin: plugin.plugin_info.clone(),
-                            selection: plugin_match.content.clone(),
-                        });
-                    }
+                    self.send_selection(|m| Selection::Primary(m));
+                }
+                Action::SelectAlt => {
+                    self.send_selection(|m| Selection::Secondary(m));
                 }
                 Action::Up => {
                     if let Some((i, plugin, _)) = self.current_selection() {
@@ -508,20 +515,31 @@ impl Component for App {
             ipc::Response::Handled { plugin, result } => {
                 match result {
                     HandleResult::Close => sender.input(AppMsg::Action(Action::Close)),
-                    HandleResult::Refresh(exclusive) => {
+                    HandleResult::Refresh(exclusive, input_state) => {
+                        let input = match input_state {
+                            InputState::Keep => &widgets.entry.text(),
+                            InputState::Clear => "",
+                            InputState::Replace(str) => &str.clone(),
+                        };
+                        widgets.entry.set_text(input);
+
                         let _ = self.tx.blocking_send(ipc::Request::Query {
                             text: widgets.entry.text().into(),
                         });
-                        if exclusive {
-                            for (i, plugin_box) in self.plugins.iter().enumerate() {
-                                // While normally true, in this case the function addresses will be consistent
-                                // at runtime so it is fine for differentiating between them
-                                if plugin_box.plugin_info != plugin {
-                                    self.plugins.send(i, PluginBoxInput::Enable(false));
+
+                        match exclusive {
+                            ItemSource::Exclusive => {
+                                for (i, plugin_box) in self.plugins.iter().enumerate() {
+                                    // While normally true, in this case the function addresses will be consistent
+                                    // at runtime so it is fine for differentiating between them
+                                    if plugin_box.plugin_info != plugin {
+                                        self.plugins.send(i, PluginBoxInput::Enable(false));
+                                    }
                                 }
                             }
-                        } else {
-                            self.plugins.broadcast(PluginBoxInput::Enable(true));
+                            ItemSource::Any => {
+                                self.plugins.broadcast(PluginBoxInput::Enable(true));
+                            }
                         }
                     }
                     HandleResult::Copy(rvec) => {

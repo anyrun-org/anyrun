@@ -45,7 +45,8 @@ pub fn init(config_dir: RString) -> Config {
 }
 
 #[handler]
-pub fn handler(_match: Match) -> HandleResult {
+pub fn handler(selection: Selection) -> HandleResult {
+    let (Selection::Primary(_match) | Selection::Secondary(_match)) = selection;
     HandleResult::Copy(_match.title.into_bytes())
 }
 

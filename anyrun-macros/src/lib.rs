@@ -2,7 +2,7 @@ use proc_macro::{Span, TokenStream};
 use quote::quote;
 use syn::{parse_macro_input, Ident, ReturnType, Type};
 
-/// The function to handle the selection of an item. Takes a `Match` as its first argument, and the second argument can be one of:
+/// The function to handle the selection of an item. Takes a `Selection` as its first argument, and the second argument can be one of:
 /// - &T
 /// - &mut T
 /// - <Nothing>
@@ -40,7 +40,7 @@ pub fn handler(_attr: TokenStream, item: TokenStream) -> TokenStream {
     quote! {
         #[::abi_stable::sabi_extern_fn]
         fn anyrun_internal_handle_selection(
-            selection: ::anyrun_plugin::anyrun_interface::Match,
+            selection: ::anyrun_plugin::anyrun_interface::Selection,
         ) -> ::anyrun_plugin::anyrun_interface::HandleResult {
             #function
 

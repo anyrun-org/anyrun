@@ -51,8 +51,12 @@ fn init(config_dir: RString) -> State {
 }
 
 #[handler]
-fn handler(_match: Match) -> HandleResult {
-    HandleResult::Stdout(_match.title.into_bytes())
+fn handler(sel: Selection) -> HandleResult {
+    match sel {
+        Selection::Primary(m) | Selection::Secondary(m) => {
+            HandleResult::Stdout(m.title.into_bytes())
+        }
+    }
 }
 
 #[get_matches]

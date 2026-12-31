@@ -198,6 +198,7 @@ impl From<&str> for RelativeNum {
 pub enum Action {
     Close,
     Select,
+    SelectAlt,
     Up,
     Down,
 }

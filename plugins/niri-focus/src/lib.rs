@@ -1,10 +1,10 @@
 use std::{convert::Into, fs};
 
 use abi_stable::std_types::{ROption, RString, RVec};
-use anyrun_plugin::{HandleResult, Match, PluginInfo, get_matches, handler, info, init};
+use anyrun_plugin::*;
 use freedesktop_desktop_entry::DesktopEntry;
 use fuzzy_matcher::FuzzyMatcher;
-use niri_ipc::{Action, Request, socket::Socket};
+use niri_ipc::{socket::Socket, Action, Request};
 use serde::Deserialize;
 
 #[derive(Deserialize)]
@@ -139,7 +139,8 @@ fn get_matches(input: RString, state: &mut Option<State>) -> RVec<Match> {
 }
 
 #[handler]
-fn handler(sel: Match, state: &mut Option<State>) -> HandleResult {
+fn handler(sel: Selection, state: &mut Option<State>) -> HandleResult {
+    let (Selection::Primary(sel) | Selection::Secondary(sel)) = sel;
     if let Err(why) = state
         .as_mut()
         .unwrap()

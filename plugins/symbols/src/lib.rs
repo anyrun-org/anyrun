@@ -98,6 +98,7 @@ fn get_matches(input: RString, state: &State) -> RVec<Match> {
 }
 
 #[handler]
-fn handler(selection: Match) -> HandleResult {
+fn handler(selection: Selection) -> HandleResult {
+    let (Selection::Primary(selection) | Selection::Secondary(selection)) = selection;
     HandleResult::Copy(selection.title.into_bytes())
 }
