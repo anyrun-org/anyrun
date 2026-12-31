@@ -67,7 +67,8 @@ fn get_matches(input: RString, config: &Config) -> RVec<Match> {
 }
 
 #[handler]
-fn handler(selection: Match) -> HandleResult {
+fn handler(selection: Selection) -> HandleResult {
+    let (Selection::Primary(selection) | Selection::Secondary(selection)) = selection;
     if let Err(why) = Command::new(selection.description.unwrap().as_str())
         .arg("-c")
         .arg(selection.title.as_str())

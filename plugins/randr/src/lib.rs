@@ -65,7 +65,8 @@ pub fn info() -> PluginInfo {
 }
 
 #[handler]
-pub fn handler(_match: Match, state: &mut State) -> HandleResult {
+pub fn handler(selection: Selection, state: &mut State) -> HandleResult {
+    let (Selection::Primary(_match) | Selection::Secondary(_match)) = selection;
     match &state.inner {
         InnerState::None => {
             state.inner = InnerState::Position(
@@ -76,12 +77,12 @@ pub fn handler(_match: Match, state: &mut State) -> HandleResult {
                     .find(|mon| mon.id == _match.id.unwrap())
                     .unwrap(),
             );
-            HandleResult::Refresh(true)
+            HandleResult::Refresh(ItemSource::Exclusive, InputState::Keep)
         }
         InnerState::Position(mon) => {
             if _match.id.unwrap() == u64::MAX {
                 state.inner = InnerState::None;
-                return HandleResult::Refresh(false);
+                return HandleResult::Refresh(ItemSource::Any, InputState::Keep);
             }
 
             let rel_id = (_match.id.unwrap() >> 32) as u32;

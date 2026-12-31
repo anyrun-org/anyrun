@@ -42,7 +42,8 @@ impl From<u64> for IndexAction {
 }
 
 #[handler]
-pub fn handler(selection: Match, state: &mut State) -> HandleResult {
+pub fn handler(selection: Selection, state: &mut State) -> HandleResult {
+    let (Selection::Primary(selection) | Selection::Secondary(selection)) = selection;
     match &state.selection {
         Some(index_entry) => match selection.id.unwrap().into() {
             IndexAction::Open => {
@@ -66,7 +67,7 @@ pub fn handler(selection: Match, state: &mut State) -> HandleResult {
             }
             IndexAction::Back => {
                 state.selection = None;
-                HandleResult::Refresh(false)
+                HandleResult::Refresh(ItemSource::Any, InputState::Keep)
             }
         },
         None => {
@@ -77,7 +78,7 @@ pub fn handler(selection: Match, state: &mut State) -> HandleResult {
                 .unwrap();
 
             state.selection = Some(index_entry.clone());
-            HandleResult::Refresh(true)
+            HandleResult::Refresh(ItemSource::Exclusive, InputState::Keep)
         }
     }
 }

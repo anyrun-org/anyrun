@@ -41,7 +41,8 @@ pub struct State {
 mod scrubber;
 
 #[handler]
-pub fn handler(selection: Match, state: &State) -> HandleResult {
+pub fn handler(selection: Selection, state: &State) -> HandleResult {
+    let (Selection::Primary(selection) | Selection::Secondary(selection)) = selection;
     let entry = state
         .entries
         .iter()

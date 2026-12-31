@@ -208,6 +208,8 @@ inside the configuration. The list of plugins in this repository is as follows:
   - `nix run` graphical applications straight from Anyrun.
 - [niri-focus](plugins/niri-focus/README.md) `libniri_focus.so`
   - Focus active windows with fuzzy search on niri.
+- [niri-workspace](plugins/niri-workspace/README.md) `libniri_workspace.so`
+  - Select and manage Niri workspaces with fuzzy search.
 - [Actions](plugins/actions/README.md) `libactions.so`
   - Run power management actions or any custom commands.
 
